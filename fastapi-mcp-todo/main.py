@@ -12,7 +12,10 @@ from typing import Optional
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from fastapi_mcp import FastApiMCP
+try:
+    from fastapi_mcp import FastApiMCP
+except ImportError:
+    FastApiMCP = None  # optional: MCP only when fastapi-mcp is installed
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -175,19 +178,23 @@ def delete_todo(todo_id: int) -> None:
 
 
 
-#if __name__ == "__main__":
-#    import uvicorn
-    # FastApiMCP (not FastApiMCIP) from fastapi_mcp
-    mcp = FastApiMCP(
-        app,
-        include_operations=[
-            "get_all_todos",
-            "get_todo",
-            "create_todo",
-            "update_todo",
-            "delete_todo",
-        ],
-    )
-    mcp.mount()
-    #uvicorn.run(app, host="127.0.0.1", port=8000)
+if __name__ == "__main__":
+    import uvicorn
+
+    if FastApiMCP is not None:
+        mcp = FastApiMCP(
+            app,
+            include_operations=[
+                "get_all_todos",
+                "get_todo",
+                "create_todo",
+                "update_todo",
+                "delete_todo",
+            ],
+        )
+        mcp.mount_http()
+    host, port = "127.0.0.1", 8000
+    print(f"Starting server at http://{host}:{port}")
+    print(f"API docs: http://{host}:{port}/docs  |  MCP: http://{host}:{port}/mcp")
+    uvicorn.run(app, host=host, port=port)
 
