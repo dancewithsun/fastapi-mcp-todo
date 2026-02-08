@@ -1,0 +1,9 @@
+# At repo root: tell Render to build/run from fastapi-mcp-todo/
+services:
+  - type: web
+    name: fastapi-mcp-todo
+    env: python
+    rootDir: fastapi-mcp-todo
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port 10000
+    plan: free
